@@ -190,6 +190,35 @@ def dashboard():
         chart_labels.append(f"{tgl.day} {NAMA_BULAN_SINGKAT[tgl.month]}")
         chart_data.append(pendaftaran_per_hari.get(tgl, 0))
 
+    # Grafik batang: jumlah user terdaftar per bulan (12 bulan terakhir dalam WIB)
+    bulan_keys = []
+    chart_bulan_labels = []
+    for i in range(11, -1, -1):
+        total_bulan = sekarang_wib.year * 12 + (sekarang_wib.month - 1) - i
+        thn = total_bulan // 12
+        bln = (total_bulan % 12) + 1
+        bulan_keys.append((thn, bln))
+        chart_bulan_labels.append(f"{NAMA_BULAN_SINGKAT[bln]} {thn}")
+
+    awal_bulan_pertama_wib = datetime(
+        bulan_keys[0][0], bulan_keys[0][1], 1, 0, 0, 0, tzinfo=WIB
+    )
+    awal_bulan_pertama_utc = awal_bulan_pertama_wib.astimezone(timezone.utc)
+    user_bulanan_rows = (
+        db.session.query(User.created_at)
+        .filter(User.created_at >= awal_bulan_pertama_utc)
+        .all()
+    )
+    pendaftaran_per_bulan = {}
+    for (created_at,) in user_bulanan_rows:
+        dt_wib = ke_wib(created_at)
+        if dt_wib is None:
+            continue
+        kunci = (dt_wib.year, dt_wib.month)
+        pendaftaran_per_bulan[kunci] = pendaftaran_per_bulan.get(kunci, 0) + 1
+
+    chart_bulan_data = [pendaftaran_per_bulan.get(k, 0) for k in bulan_keys]
+
     tanggal_hari_ini = (
         f"{NAMA_HARI[sekarang_wib.weekday()]}, "
         f"{sekarang_wib.day} {NAMA_BULAN[sekarang_wib.month]} {sekarang_wib.year}"
@@ -231,6 +260,8 @@ def dashboard():
         user_lama=user_lama,
         chart_labels=chart_labels,
         chart_data=chart_data,
+        chart_bulan_labels=chart_bulan_labels,
+        chart_bulan_data=chart_bulan_data,
         user_terbaru=user_terbaru,
         mahasiswa=data_mahasiswa,
     )

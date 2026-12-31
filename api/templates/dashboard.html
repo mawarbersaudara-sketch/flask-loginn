@@ -297,6 +297,16 @@
     </div>
   </section>
 
+  <section class="card chart-card" style="margin-bottom:22px;" aria-label="Grafik Pendaftaran User per Bulan">
+    <div class="chart-header">
+      <h2 class="chart-title">Pendaftaran User per Bulan</h2>
+      <p class="chart-subtitle">Jumlah user baru setiap bulan dalam 12 bulan terakhir (WIB)</p>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="pendaftaranBulanChart"></canvas>
+    </div>
+  </section>
+
   <section class="card" style="margin-bottom:22px;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
       <div>
@@ -481,5 +491,53 @@
       }
     });
   }
+
+  const bulanLabels = {{ chart_bulan_labels | tojson }};
+  const bulanData = {{ chart_bulan_data | tojson }};
+  const barCtx = document.getElementById('pendaftaranBulanChart').getContext('2d');
+  const barGradient = barCtx.createLinearGradient(0, 0, 0, 250);
+  barGradient.addColorStop(0, '#4f46e5');
+  barGradient.addColorStop(1, '#0d9488');
+
+  new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: bulanLabels,
+      datasets: [{
+        label: 'User Terdaftar',
+        data: bulanData,
+        backgroundColor: barGradient,
+        hoverBackgroundColor: '#4338ca',
+        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 0, bottomRight: 0 },
+        borderSkipped: 'bottom',
+        maxBarThickness: 42
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          padding: 10,
+          cornerRadius: 8,
+          displayColors: false
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 },
+          grid: { color: '#e2e8f0' },
+          border: { display: false }
+        }
+      }
+    }
+  });
 </script>
 {% endblock %}
