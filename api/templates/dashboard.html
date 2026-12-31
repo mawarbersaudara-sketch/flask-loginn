@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<nav style="background:#1e293b; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+  <strong>Dashboard</strong>
+  <a class="btn" href="{{ url_for('logout') }}" style="background:#ef4444; padding:8px 14px;">Logout</a>
+</nav>
+
+<main style="max-width:900px; margin:24px auto; padding:0 16px;">
+  <div class="card" style="margin-bottom:16px;">
+    <h2 style="margin-top:0;">Selamat datang, {{ nama }} 👋</h2>
+    <p style="margin-bottom:0; color:#475569;">Anda berhasil login. Data diambil dari database Supabase.</p>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px;">
+    <div class="card">
+      <div style="color:#64748b; font-size:14px;">Total User</div>
+      <div style="font-size:32px; font-weight:700;">{{ total_user }}</div>
+    </div>
+    <div class="card">
+      <div style="color:#64748b; font-size:14px;">Status Database</div>
+      <div style="font-size:20px; font-weight:700; color:#16a34a;">Terhubung</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <h2 style="margin:0;">Data Mahasiswa</h2>
+      <a href="{{ url_for('mahasiswa') }}" class="btn" style="background:#2563eb; padding:8px 14px;">
+        Kelola Mahasiswa
+      </a>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:left;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">NIM</th>
+            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Nama</th>
+            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Jurusan</th>
+            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Angkatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in mahasiswa %}
+          <tr>
+            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.nim }}</td>
+            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.nama }}</td>
+            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.jurusan }}</td>
+            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.angkatan }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="padding:20px; text-align:center; color:#64748b;">
+              Belum ada data mahasiswa.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+{% endblock %}

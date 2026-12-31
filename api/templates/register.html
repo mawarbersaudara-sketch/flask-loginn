@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block body %}
+<div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div class="card" style="width:100%; max-width:380px;">
+    <h2 style="margin-top:0;">Register</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post">
+      <label for="username">Username</label>
+      <input id="username" name="username" required>
+
+      <label for="nama">Nama Lengkap</label>
+      <input id="nama" name="nama" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
+
+      <label for="confirm_password">Konfirmasi Password</label>
+      <input id="confirm_password" name="confirm_password" type="password" required>
+
+      <button type="submit">Daftar</button>
+    </form>
+
+    <p style="text-align:center; margin-bottom:0;">
+      Sudah punya akun?
+      <a href="{{ url_for('login') }}">Login di sini</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+{% block title %}Edit Mahasiswa{% endblock %}
+
+{% block body %}
+
+<nav style="background:#1e293b; color:white; padding:14px 20px;
+display:flex; justify-content:space-between; align-items:center;">
+    <strong>Edit Mahasiswa</strong>
+    <a href="{{ url_for('logout') }}"
+       style="background:#ef4444; color:white; padding:8px 14px;
+       border-radius:8px; text-decoration:none;">
+        Logout
+    </a>
+</nav>
+
+<main style="max-width:900px; margin:24px auto; padding:0 16px;">
+
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin-top:0;">Edit Mahasiswa</h2>
+        <p style="color:#475569;">
+            Perbarui informasi mahasiswa.
+        </p>
+        <a href="{{ url_for('mahasiswa') }}">
+            ← Kembali ke Data Mahasiswa
+        </a>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Formulir Edit Mahasiswa</h3>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ msg }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label>NIM</label>
+            <input type="text" name="nim"
+                   value="{{ m.nim }}" required>
+
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama"
+                   value="{{ m.nama }}" required>
+
+            <label>Jurusan</label>
+            <input type="text" name="jurusan"
+                   value="{{ m.jurusan }}" required>
+
+            <label>Angkatan</label>
+            <input type="number" name="angkatan"
+                   value="{{ m.angkatan }}"
+                   min="1900" max="2100" required>
+
+            <button type="submit" style="margin-top:16px;">
+                Simpan Perubahan
+            </button>
+
+        </form>
+    </div>
+
+</main>
+
+{% endblock %}

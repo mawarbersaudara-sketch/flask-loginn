@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+{% block title %}Data Mahasiswa{% endblock %}
+
+{% block body %}
+
+<!-- Navbar -->
+<nav style="background:#1e293b; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
+    <strong>Data Mahasiswa</strong>
+    <a class="btn" href="{{ url_for('logout') }}" style="background:#ef4444; padding:8px 14px;">
+        Logout
+    </a>
+</nav>
+
+<!-- Konten -->
+<main style="max-width:900px; margin:24px auto; padding:0 16px;">
+
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin-top:0;">Data Mahasiswa</h2>
+        <p style="margin-bottom:0; color:#475569;">
+            Daftar mahasiswa yang tersimpan di database.
+        </p>
+        <p>
+            <a href="{{ url_for('dashboard') }}">← Kembali ke Dashboard</a>
+        </p>
+    </div>
+
+    <!-- Tabel Mahasiswa -->
+    <div class="card" style="overflow-x:auto;">
+
+        <h3 style="margin-top:0;">Daftar Mahasiswa</h3>
+
+        <a href="{{ url_for('tambah_mahasiswa') }}"
+            style="display:inline-block;
+            background:#2563eb;
+            color:white;
+            padding:12px 20px;
+            border-radius:8px;
+            text-decoration:none;
+            margin-bottom:20px;">
+                + Tambah Mahasiswa
+        </a>
+
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+                <tr style="background:#f1f5f9;">
+                    <th style="padding:12px;">No</th>
+                    <th style="padding:12px;">NIM</th>
+                    <th style="padding:12px;">Nama</th>
+                    <th style="padding:12px;">Jurusan</th>
+                    <th style="padding:12px;">Angkatan</th>
+                    <th style="padding:12px;">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for m in mahasiswa %}
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:12px;">{{ loop.index }}</td>
+                    <td style="padding:12px;">{{ m.nim }}</td>
+                    <td style="padding:12px;">{{ m.nama }}</td>
+                    <td style="padding:12px;">{{ m.jurusan }}</td>
+                    <td style="padding:12px;">{{ m.angkatan }}</td>
+                    
+                    <td style="padding:12px; white-space:nowrap;">
+
+                        <a href="{{ url_for('edit_mahasiswa', id=m.id) }}"
+                        style="display:inline-block;
+                        background:#2563eb;
+                        color:white;
+                        padding:7px 14px;
+                        border-radius:6px;
+                        text-decoration:none;
+                        font-size:16px;">
+                            Edit
+                        </a>
+
+                        <form action="{{ url_for('hapus_mahasiswa', id=m.id) }}"
+                        method="POST"
+                        style="display:inline-block; margin:0;">
+
+                            <button type="submit"
+                            onclick="return confirm('Yakin ingin menghapus data ini?');"
+                            style="display:inline-block;
+                            width:auto;
+                            background:#ef4444;
+                            color:white;
+                            padding:7px 14px;
+                            border:none;
+                            border-radius:6px;
+                            font-size:16px;
+                            cursor:pointer;">
+                                Hapus
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" style="padding:24px; text-align:center; color:#64748b;">
+                        Belum ada data mahasiswa.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+{% endblock %}
