@@ -1,58 +1,374 @@
-
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block body %}
-<nav style="background:#1e293b; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center;">
-  <strong>Dashboard</strong>
-  <a class="btn" href="{{ url_for('logout') }}" style="background:#ef4444; padding:8px 14px;">Logout</a>
-</nav>
+<style>
+  .dashboard-header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--teal) 100%);
+    color: #fff;
+    padding: 18px 20px 48px;
+    box-shadow: 0 8px 24px -8px rgba(79, 70, 229, 0.35);
+  }
+  .dashboard-header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .dashboard-header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .dashboard-date {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.88);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-logout {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: none;
+    backdrop-filter: blur(6px);
+    padding: 10px 18px;
+  }
+  .btn-logout:hover {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+  }
+  .dashboard-main {
+    max-width: 1080px;
+    margin: -34px auto 36px;
+    padding: 0 16px;
+}
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+  }
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .stat-icon-indigo {
+    background: var(--primary);
+    box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.45);
+  }
+  .stat-icon-teal {
+    background: var(--teal);
+    box-shadow: 0 8px 18px -6px rgba(13, 148, 136, 0.45);
+  }
+  .stat-icon-amber {
+    background: var(--amber);
+    box-shadow: 0 8px 18px -6px rgba(217, 119, 6, 0.45);
+  }
+  .stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .data-table thead tr {
+    background: var(--bg);
+  }
+  .data-table th {
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 14px 16px;
+    font-size: 14.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+  .chart-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .chart-header {
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .chart-subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--teal) 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .user-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .badge-aktif {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .badge-aktif::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  @media (max-width: 799px) {
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+    .dashboard-header {
+      padding-bottom: 48px;
+    }
+  }
+</style>
 
-<main style="max-width:900px; margin:24px auto; padding:0 16px;">
-  <div class="card" style="margin-bottom:16px;">
-    <h2 style="margin-top:0;">Selamat datang, {{ nama }} 👋</h2>
-    <p style="margin-bottom:0; color:#475569;">Anda berhasil login. Data diambil dari database Supabase.</p>
-  </div>
-
-  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px;">
-    <div class="card">
-      <div style="color:#64748b; font-size:14px;">Total User</div>
-      <div style="font-size:32px; font-weight:700;">{{ total_user }}</div>
+<header class="dashboard-header">
+  <div class="dashboard-header-inner">
+    <div>
+      <h1>Selamat datang, {{ nama }}</h1>
+      <p class="dashboard-date">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        {{ tanggal_hari_ini }}
+      </p>
     </div>
-    <div class="card">
-      <div style="color:#64748b; font-size:14px;">Status Database</div>
-      <div style="font-size:20px; font-weight:700; color:#16a34a;">Terhubung</div>
-    </div>
+    <a class="btn btn-logout" href="{{ url_for('logout') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      Logout
+    </a>
   </div>
+</header>
 
-  <div class="card">
+<main class="dashboard-main">
+  <section class="stats-grid" aria-label="Statistik User">
+    <div class="card stat-card">
+      <div class="stat-icon stat-icon-indigo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-label">Total User</div>
+        <div class="stat-value">{{ total_user }}</div>
+      </div>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon stat-icon-teal" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-label">User Baru Hari Ini</div>
+        <div class="stat-value">{{ user_hari_ini }}</div>
+      </div>
+    </div>
+
+    <div class="card stat-card">
+      <div class="stat-icon stat-icon-amber" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+          <polyline points="17 6 23 6 23 12"></polyline>
+        </svg>
+      </div>
+      <div>
+        <div class="stat-label">User Baru 7 Hari</div>
+        <div class="stat-value">{{ user_7_hari }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-grid" aria-label="Grafik Statistik User">
+    <div class="card chart-card">
+      <div class="chart-header">
+        <h2 class="chart-title">Pendaftaran User</h2>
+        <p class="chart-subtitle">Jumlah user baru per hari dalam 7 hari terakhir (WIB)</p>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="pendaftaranChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="chart-header">
+        <h2 class="chart-title">Komposisi User</h2>
+        <p class="chart-subtitle">User baru 7 hari vs user lama</p>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="komposisiChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:22px;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-      <h2 style="margin:0;">Data Mahasiswa</h2>
-      <a href="{{ url_for('mahasiswa') }}" class="btn" style="background:#2563eb; padding:8px 14px;">
+      <div>
+        <h2 style="margin:0; font-size:19px;">User Terbaru</h2>
+        <p style="margin:2px 0 0; font-size:13px; color:var(--text-muted);">5 akun terakhir yang terdaftar</p>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Username</th>
+            <th>Tanggal Daftar</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in user_terbaru %}
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="user-avatar" aria-hidden="true">{{ u.inisial }}</span>
+                <span class="user-name">{{ u.nama }}</span>
+              </div>
+            </td>
+            <td style="color:var(--text-muted);">{{ u.username }}</td>
+            <td>{{ u.tanggal_daftar }}</td>
+            <td><span class="badge-aktif">Aktif</span></td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" style="padding:24px; text-align:center; color:var(--text-muted);">
+              Belum ada data user.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+      <h2 style="margin:0; font-size:19px;">Data Mahasiswa</h2>
+      <a href="{{ url_for('mahasiswa') }}" class="btn" style="padding:9px 16px;">
         Kelola Mahasiswa
       </a>
     </div>
 
     <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; text-align:left;">
+      <table class="data-table">
         <thead>
-          <tr style="background:#f1f5f9;">
-            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">NIM</th>
-            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Nama</th>
-            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Jurusan</th>
-            <th style="padding:12px; border-bottom:1px solid #e2e8f0;">Angkatan</th>
+          <tr>
+            <th>NIM</th>
+            <th>Nama</th>
+            <th>Jurusan</th>
+            <th>Angkatan</th>
           </tr>
         </thead>
         <tbody>
           {% for m in mahasiswa %}
           <tr>
-            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.nim }}</td>
-            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.nama }}</td>
-            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.jurusan }}</td>
-            <td style="padding:12px; border-bottom:1px solid #e2e8f0;">{{ m.angkatan }}</td>
+            <td>{{ m.nim }}</td>
+            <td>{{ m.nama }}</td>
+            <td>{{ m.jurusan }}</td>
+            <td>{{ m.angkatan }}</td>
           </tr>
           {% else %}
           <tr>
-            <td colspan="4" style="padding:20px; text-align:center; color:#64748b;">
+            <td colspan="4" style="padding:24px; text-align:center; color:var(--text-muted);">
               Belum ada data mahasiswa.
             </td>
           </tr>
@@ -60,6 +376,110 @@
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const chartLabels = {{ chart_labels | tojson }};
+  const chartData = {{ chart_data | tojson }};
+  const komposisiData = {{ [user_7_hari, user_lama] | tojson }};
+
+  Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif';
+  Chart.defaults.color = '#64748b';
+
+  const lineCtx = document.getElementById('pendaftaranChart').getContext('2d');
+  const gradient = lineCtx.createLinearGradient(0, 0, 0, 250);
+  gradient.addColorStop(0, 'rgba(79, 70, 229, 0.28)');
+  gradient.addColorStop(1, 'rgba(79, 70, 229, 0.0)');
+
+  new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: chartLabels,
+      datasets: [{
+        label: 'User Baru',
+        data: chartData,
+        borderColor: '#4f46e5',
+        backgroundColor: gradient,
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#4f46e5',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          padding: 10,
+          cornerRadius: 8,
+          displayColors: false
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 },
+          grid: { color: '#e2e8f0' },
+          border: { display: false }
+        }
+      }
+    }
+  });
+
+  const donutCanvas = document.getElementById('komposisiChart');
+  const totalKomposisi = komposisiData.reduce((a, b) => a + b, 0);
+
+  if (totalKomposisi === 0) {
+    donutCanvas.parentElement.innerHTML =
+      '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:14px;">Belum ada data user.</div>';
+  } else {
+    new Chart(donutCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['User Baru (7 hari)', 'User Lama'],
+        datasets: [{
+          data: komposisiData,
+          backgroundColor: ['#0d9488', '#a5b4fc'],
+          borderColor: '#ffffff',
+          borderWidth: 3,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '66%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 16,
+              font: { size: 12.5, weight: '500' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            padding: 10,
+            cornerRadius: 8
+          }
+        }
+      }
+    });
+  }
+</script>
 {% endblock %}

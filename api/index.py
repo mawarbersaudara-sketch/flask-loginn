@@ -3,7 +3,9 @@ Template Flask Login -> Dashboard
 Deploy: Vercel | Database: Supabase (PostgreSQL)
 """
 import os
+from datetime import datetime, timedelta, timezone
 from functools import wraps
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -39,6 +41,11 @@ class User(db.Model):
     username = db.Column(db.String(50), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     nama = db.Column(db.String(100))
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        server_default=db.func.now(),
+    )
 
 
 class Mahasiswa(db.Model):
@@ -121,17 +128,111 @@ def register():
 
     return render_template("register.html")
 
+try:
+    WIB = ZoneInfo("Asia/Jakarta")
+except ZoneInfoNotFoundError:
+    WIB = timezone(timedelta(hours=7))
+
+
+def ke_wib(dt):
+    """Konversi datetime (naive UTC atau timezone-aware) ke WIB (Asia/Jakarta)."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(WIB)
+
+
+NAMA_HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+NAMA_BULAN = [
+    "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+]
+NAMA_BULAN_SINGKAT = [
+    "", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+]
+
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
+    sekarang_utc = datetime.now(timezone.utc)
+    sekarang_wib = ke_wib(sekarang_utc)
+    awal_hari_ini_wib = sekarang_wib.replace(hour=0, minute=0, second=0, microsecond=0)
+    awal_hari_ini = awal_hari_ini_wib.astimezone(timezone.utc)
+    awal_7_hari_wib = awal_hari_ini_wib - timedelta(days=6)
+    awal_7_hari = awal_7_hari_wib.astimezone(timezone.utc)
+
     total_user = User.query.count()
+    user_hari_ini = User.query.filter(User.created_at >= awal_hari_ini).count()
+
+    user_7_hari_rows = (
+        db.session.query(User.created_at)
+        .filter(User.created_at >= awal_7_hari)
+        .all()
+    )
+    user_7_hari = len(user_7_hari_rows)
+    user_lama = max(total_user - user_7_hari, 0)
+
+    pendaftaran_per_hari = {}
+    for (created_at,) in user_7_hari_rows:
+        dt_wib = ke_wib(created_at)
+        if dt_wib is None:
+            continue
+        tgl = dt_wib.date()
+        pendaftaran_per_hari[tgl] = pendaftaran_per_hari.get(tgl, 0) + 1
+
+    chart_labels = []
+    chart_data = []
+    for i in range(7):
+        tgl = (awal_7_hari_wib + timedelta(days=i)).date()
+        chart_labels.append(f"{tgl.day} {NAMA_BULAN_SINGKAT[tgl.month]}")
+        chart_data.append(pendaftaran_per_hari.get(tgl, 0))
+
+    tanggal_hari_ini = (
+        f"{NAMA_HARI[sekarang_wib.weekday()]}, "
+        f"{sekarang_wib.day} {NAMA_BULAN[sekarang_wib.month]} {sekarang_wib.year}"
+    )
+
+    recent_users = (
+        User.query.order_by(User.created_at.desc().nullslast(), User.id.desc())
+        .limit(5)
+        .all()
+    )
+    user_terbaru = []
+    for u in recent_users:
+        nama_tampil = (u.nama or u.username).strip()
+        inisial = nama_tampil[0].upper() if nama_tampil else "?"
+        dt_wib = ke_wib(u.created_at)
+        if dt_wib is not None:
+            tanggal_daftar = (
+                f"{dt_wib.day} {NAMA_BULAN_SINGKAT[dt_wib.month]} {dt_wib.year}, "
+                f"{dt_wib:%H:%M} WIB"
+            )
+        else:
+            tanggal_daftar = "-"
+        user_terbaru.append({
+            "nama": nama_tampil,
+            "inisial": inisial,
+            "username": u.username,
+            "tanggal_daftar": tanggal_daftar,
+        })
+
     data_mahasiswa = Mahasiswa.query.order_by(Mahasiswa.id.desc()).all()
 
     return render_template(
         "dashboard.html",
         nama=session["nama"],
+        tanggal_hari_ini=tanggal_hari_ini,
         total_user=total_user,
-        mahasiswa=data_mahasiswa
+        user_hari_ini=user_hari_ini,
+        user_7_hari=user_7_hari,
+        user_lama=user_lama,
+        chart_labels=chart_labels,
+        chart_data=chart_data,
+        user_terbaru=user_terbaru,
+        mahasiswa=data_mahasiswa,
     )
 
 @app.route("/mahasiswa")
